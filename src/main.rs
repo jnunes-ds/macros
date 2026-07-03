@@ -16,7 +16,7 @@ implementa_metodos!(ExemploStruct, metodo1, metodo2);
 
 fn main() {
     let exemplo = ExemploStruct;
-    
+
     exemplo.metodo1();
     exemplo.metodo2();
 
