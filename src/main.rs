@@ -1,23 +1,29 @@
-macro_rules! implementa_metodos {
-    ($struct:ident, $($metodo:ident),*) => {
-        impl $struct {
-            $(
-                fn $metodo(&self) {
-                    println!("{}::{} foi chamado", stringify!($struct), stringify!($metodo));
-                }
-            )*
+use std::fs;
+use std::io::Error;
+use serde::{Deserialize, Serialize};
+use serde_json;
+
+macro_rules! cria_struct {
+    ($nome: ident { $($campo:ident: $tipo:ty),* $(,)? }) => {
+        #[derive(Debug, Serialize, Deserialize)]
+        struct $nome {
+            $($campo: $tipo),*
         }
     };
 }
 
-struct ExemploStruct;
+cria_struct! {
+    Cliente { id: u32, nome: String, cpf: String }
+}
 
-implementa_metodos!(ExemploStruct, metodo1, metodo2);
+fn main() -> Result<(), Error> {
+    let data = fs::read_to_string("clientes.json").expect("Falha ao ler arquivo");
 
-fn main() {
-    let exemplo = ExemploStruct;
-
-    exemplo.metodo1();
-    exemplo.metodo2();
-
+    let clientes: Vec<Cliente> = serde_json::from_str(&data)?;
+    
+    for cliente in clientes {
+        println!("{:?}", cliente);
+    }
+    
+    Ok(())
 }
